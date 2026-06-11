@@ -11,10 +11,6 @@ def snapshot_name() -> str:
         "%Y%m%d-%H%M%S"
     )
 
-def snapshot_root(job) -> str:
-
-    return job.destination
-
 def build_destination(job) -> str:
 
     if job.retention is None:

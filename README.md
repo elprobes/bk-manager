@@ -1,19 +1,21 @@
 # BK Manager
 
-Simple rsync-based backup manager for Linux.
+Rsync-based backup manager for Linux with snapshot retention and incremental backups.
 
 ## Features
 
 * Multiple backup groups
 * YAML configuration
-* Local and remote (SSH) destinations
-* Rsync-based incremental backups
+* Rsync-based backups
+* Local and remote destinations
+* Snapshot retention
+* Incremental snapshots using rsync `--link-dest`
 * Persistent state tracking
 * Logging
-* Execution locking
 * Systemd scheduler
-* User and system installation modes
-* Optional Rofi/Yad frontend
+* Execution locking
+* User mode installation
+* System mode installation
 
 ---
 
@@ -109,7 +111,58 @@ jobs:
     source: /srv/containers
 
     destination: /backup/srv-containers
+
+    retention: 5
 ```
+
+---
+
+## Snapshot retention
+
+A job can optionally define a retention value:
+
+```yaml
+retention: 5
+```
+
+When retention is enabled:
+
+* Every backup creates a timestamped snapshot.
+* Only the newest N snapshots are kept.
+* Older snapshots are automatically removed.
+
+Example:
+
+```text
+/backup/projects
+
+├── 20260611-020000
+├── 20260612-020000
+├── 20260613-020000
+├── 20260614-020000
+└── 20260615-020000
+```
+
+---
+
+## Incremental snapshots
+
+Snapshots use:
+
+```bash
+rsync --link-dest
+```
+
+Unchanged files are stored as hard links between snapshots.
+
+Advantages:
+
+* Reduced disk usage
+* Fast backups
+* Full snapshot browsing
+* Easy restore operations
+
+Each snapshot appears as a complete backup even though only changed files consume additional space.
 
 ---
 
@@ -129,6 +182,8 @@ jobs:
     source: /home/user/projects
 
     destination: backup@server:/backup/projects
+
+    retention: 7
 ```
 
 SSH key authentication is recommended.
@@ -231,6 +286,14 @@ Run scheduled jobs immediately:
 sudo systemctl start bk-manager.service
 ```
 
+View timer status:
+
+```bash
+systemctl status bk-manager.timer
+```
+
+---
+
 ### User mode
 
 Stop scheduler:
@@ -262,6 +325,22 @@ Run scheduled jobs immediately:
 ```bash
 systemctl --user start bk-manager.service
 ```
+
+View timer status:
+
+```bash
+systemctl --user status bk-manager.timer
+```
+
+---
+
+## Notes
+
+* Local and remote backups support snapshot retention.
+* Remote destinations require SSH access.
+* Passwordless SSH authentication is strongly recommended.
+* Retention cleanup is performed automatically after successful backups.
+* Incremental snapshots require the destination filesystem to support hard links.
 
 ---
 
