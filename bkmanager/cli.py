@@ -1,6 +1,7 @@
 import argparse
 import os
 import subprocess
+from pathlib import Path
 
 from datetime import datetime
 
@@ -171,6 +172,42 @@ def cmd_logs():
             end=""
         )
 
+def cmd_create(
+    group_id: str
+):
+
+    path = (
+        GROUPS_DIR /
+        f"{group_id}.yaml"
+    )
+
+    if path.exists():
+
+        print(
+            f"Group '{group_id}' already exists"
+        )
+
+        return
+
+    path.write_text(
+        f"""id: {group_id}
+
+        enabled: true
+
+        description:
+
+        schedule:
+          type: daily
+          time: "02:00"
+
+        jobs: []
+        """
+    )
+
+    cmd_edit(
+        group_id
+    )
+
 def cmd_edit(
     group_id: str
 ):
@@ -215,6 +252,14 @@ def main():
     subparsers.add_parser("list")
     subparsers.add_parser("status")
     subparsers.add_parser("logs")
+
+    create_parser = subparsers.add_parser(
+        "create"
+    )
+
+    create_parser.add_argument(
+        "group"
+    )
 
     edit_parser = subparsers.add_parser(
         "edit"
@@ -270,6 +315,14 @@ def main():
 
     if args.command == "show":
         cmd_show(args.group)
+        return
+
+    if args.command == "create":
+
+        cmd_create(
+            args.group
+        )
+
         return
 
     if args.command == "edit":
