@@ -1,4 +1,5 @@
 import subprocess
+import sys
 
 from bkmanager.constants import RSYNC_ARGS
 from bkmanager.models import Group
@@ -78,7 +79,10 @@ def run_job(
         *RSYNC_ARGS,
     ]
 
-    if progress:
+    if (
+        progress
+        and sys.stdout.isatty()
+    ):
         cmd.append(
             "--info=progress2"
         )
