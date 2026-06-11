@@ -1,0 +1,6 @@
+[Unit]
+Description=BK Manager Scheduler
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/bk-manager run --scheduled

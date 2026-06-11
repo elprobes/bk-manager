@@ -61,8 +61,18 @@ mkdir -p "$STATE_DIR/logs"
 echo "Installing systemd units..."
 mkdir -p "$SYSTEMD_DIR"
 
+if $USER_MODE; then
+
+    SERVICE_FILE="bk-manager-user.service"
+
+else
+
+    SERVICE_FILE="bk-manager.service"
+
+fi
+
 install -m 644 \
-    "$PROJECT_DIR/install/bk-manager.service" \
+    "$PROJECT_DIR/install/$SERVICE_FILE" \
     "$SYSTEMD_DIR/bk-manager.service"
 
 install -m 644 \
