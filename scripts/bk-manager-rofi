@@ -35,7 +35,7 @@ case "$choice" in
             --width=1000 \
             --height=700 \
             --tail \
-            --button="-> Background" \
+            --button="-> Background:0" \
             --title="BK Manager"
     ;;
 
@@ -55,7 +55,7 @@ case "$choice" in
             --width=1000 \
             --height=700 \
             --tail \
-            --button="-> Background" \
+            --button="-> Background:0" \
             --title="BK Manager"
     ;;
 
