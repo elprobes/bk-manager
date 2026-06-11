@@ -7,6 +7,7 @@ class Job:
     enabled: bool
     source: str
     destination: str
+    retention: int | None = None
 
     def __str__(self):
         return (

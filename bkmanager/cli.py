@@ -78,6 +78,12 @@ def cmd_show(group_id: str):
             f"    destination: {job.destination}"
         )
 
+        if job.retention is not None:
+
+            print(
+                f"    retention: {job.retention}"
+            )
+
         print()
 
 def cmd_status():

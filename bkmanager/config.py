@@ -30,7 +30,8 @@ def load_group(path: Path) -> Group:
                 id=job["id"],
                 enabled=job["enabled"],
                 source=job["source"],
-                destination=job["destination"]
+                destination=job["destination"],
+                retention=job.get("retention")
             )
         )
 
