@@ -112,10 +112,29 @@ def find_latest_snapshot(
     return snapshots[-1]
 
 def delete_snapshot(
+    destination: str,
     snapshot: Path
 ):
 
-    shutil.rmtree(snapshot)
+    if not is_remote_destination(
+        destination
+    ):
+
+        shutil.rmtree(snapshot)
+        return
+
+    host, _ = split_remote_destination(
+        destination
+    )
+
+    subprocess.run(
+        [
+            "ssh",
+            host,
+            f"rm -rf '{snapshot}'"
+        ],
+        check=True
+    )
 
 def cleanup_old_snapshots(
     destination: str,
@@ -131,5 +150,6 @@ def cleanup_old_snapshots(
         oldest = snapshots.pop(0)
 
         delete_snapshot(
+            destination,
             oldest
         )
