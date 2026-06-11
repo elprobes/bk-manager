@@ -1,43 +1,36 @@
 from pathlib import Path
+import os
 
 HOME = Path.home()
 
-SYSTEM_CONFIG_DIR = Path(
-    "/etc/bk-manager"
-)
+if os.geteuid() == 0:
 
-USER_CONFIG_DIR = (
-    Path.home()
-    / ".config"
-    / "bk-manager"
-)
+    CONFIG_DIR = Path(
+        "/etc/bk-manager"
+    )
 
-CONFIG_DIR = (
-    SYSTEM_CONFIG_DIR
-    if SYSTEM_CONFIG_DIR.exists()
-    else USER_CONFIG_DIR
-)
+    STATE_DIR = Path(
+        "/var/lib/bk-manager"
+    )
+
+else:
+
+    CONFIG_DIR = (
+        HOME
+        / ".config"
+        / "bk-manager"
+    )
+
+    STATE_DIR = (
+        HOME
+        / ".local"
+        / "state"
+        / "bk-manager"
+    )
 
 GROUPS_DIR = (
     CONFIG_DIR
     / "groups"
-)
-
-SYSTEM_STATE_DIR = Path(
-    "/var/lib/bk-manager"
-)
-
-USER_STATE_DIR = (
-    Path.home()
-    / ".local"
-    / "state"
-    / "bk-manager"
-)
-
-STATE_DIR = (
-    SYSTEM_STATE_DIR
-    if SYSTEM_CONFIG_DIR.exists()
-    else USER_STATE_DIR
 )
 
 STATE_GROUPS_DIR = (
@@ -48,6 +41,11 @@ STATE_GROUPS_DIR = (
 LOGS_DIR = (
     STATE_DIR
     / "logs"
+)
+
+LOCKFILE = (
+    STATE_DIR
+    / "bk-manager.lock"
 )
 
 RSYNC_ARGS = [
