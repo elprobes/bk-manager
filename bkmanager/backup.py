@@ -14,6 +14,9 @@ from bkmanager.scheduler import (
 from bkmanager.state import (
         load_group_state
 )
+from bkmanager.snapshots import (
+        build_destination
+)
 
 
 def dry_run_group(group: Group):
@@ -43,19 +46,23 @@ def dry_run_group(group: Group):
 
 def run_job(job):
 
+    destination = build_destination(
+        job
+    )
+
     print()
     print(f"Running job: {job.id}")
     print()
 
     print(f"Source:      {job.source}")
-    print(f"Destination: {job.destination}")
+    print(f"Destination: {destination}")
     print()
 
     cmd = [
         "rsync",
         *RSYNC_ARGS,
         f"{job.source}/",
-        f"{job.destination}/",
+        f"{destination}/",
     ]
 
     log_info(
