@@ -213,6 +213,11 @@ def main():
         action="store_true"
     )
 
+    run_parser.add_argument(
+        "--progress",
+        action="store_true"
+    )
+
     args = parser.parse_args()
 
 
@@ -253,7 +258,7 @@ def main():
 
         if args.all:
 
-            run_all_groups()
+            run_all_groups(progress=args.progress)
             return
 
         if args.scheduled:
@@ -277,7 +282,7 @@ def main():
             dry_run_group(group)
             return
 
-        run_group(group)
+        run_group(group, progress=args.progress)
         return
 
     parser.print_help()

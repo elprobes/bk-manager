@@ -46,7 +46,10 @@ def dry_run_group(group: Group):
         print(f"    {job.destination}")
         print()
 
-def run_job(job):
+def run_job(
+        job,
+        progress: bool = False
+):
 
     previous_snapshot = None
 
@@ -106,7 +109,10 @@ def run_job(job):
         f"Job {job.id} completed"
     )
 
-def run_group(group):
+def run_group(
+        group,
+        progress: bool = False
+):
 
     log_info(
         f"Group {group.id} started"
@@ -123,7 +129,10 @@ def run_group(group):
             if not job.enabled:
                 continue
 
-            run_job(job)
+            run_job(
+                    job,
+                    progress=progress
+            )
 
         save_group_state(
             group.id,
@@ -147,7 +156,9 @@ def run_group(group):
 
         raise
 
-def run_all_groups():
+def run_all_groups(
+        progress: bool = False
+):
 
     groups = load_groups()
 
@@ -156,9 +167,14 @@ def run_all_groups():
         if not group.enabled:
             continue
 
-        run_group(group)
+        run_group(
+                group,
+                progress=progress
+        )
 
-def run_scheduled_groups():
+def run_scheduled_groups(
+        progress: bool = False
+):
 
     groups = load_groups()
 
@@ -179,4 +195,7 @@ def run_scheduled_groups():
 
             continue
 
-        run_group(group)
+        run_group(
+                group,
+                progress=progress
+        )
