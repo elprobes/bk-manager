@@ -79,10 +79,7 @@ def run_job(
         *RSYNC_ARGS,
     ]
 
-    if (
-        progress
-        and sys.stdout.isatty()
-    ):
+    if progress:
         cmd.append(
             "--info=progress2"
         )

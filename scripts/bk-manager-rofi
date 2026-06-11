@@ -44,8 +44,9 @@ case "$choice" in
 
     [ -z "${group:-}" ] && exit 0
 
-    sudo bk-manager run "$group" |
+    sudo bk-manager run "$group" --progress |
         yad --text-info \
+            --tail \
             --title="BK Manager"
 
     ;;
