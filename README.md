@@ -10,6 +10,10 @@ Rsync-based backup manager for Linux with snapshot retention and incremental bac
 * Local and remote destinations
 * Snapshot retention
 * Incremental snapshots using rsync `--link-dest`
+* Local and remote retention support
+* Group management commands (create, edit, delete)
+* Progress reporting
+* Optional Rofi/Yad frontend
 * Persistent state tracking
 * Logging
 * Systemd scheduler
@@ -201,7 +205,7 @@ bk-manager list
 Show group:
 
 ```bash
-bk-manager show servizi
+bk-manager show mygroup
 ```
 
 Show status:
@@ -216,10 +220,34 @@ Show logs:
 bk-manager logs
 ```
 
+Create a group:
+
+```bash
+bk-manager create mygroup
+```
+
+Edit a group:
+
+```bash
+bk-manager edit mygroup
+```
+
+Delete a group:
+
+```bash
+bk-manager delete mygroup
+```
+
+Force delete a group:
+
+```bash
+bk-manager delete mygroup --force
+```
+
 Run a group:
 
 ```bash
-bk-manager run servizi
+bk-manager run mygroup
 ```
 
 Run all groups:
@@ -237,7 +265,38 @@ bk-manager run --scheduled
 Dry run:
 
 ```bash
-bk-manager run servizi --dry-run
+bk-manager run mygroup --dry-run
+```
+
+Show progress:
+
+```bash
+bk-manager run mygroup --progress
+```
+
+---
+
+## Rofi frontend
+
+An optional Rofi/Yad frontend is provided.
+
+Features:
+
+* Run all groups
+* Run a specific group
+* View status
+* View logs
+* Create groups
+* Edit groups
+* Delete groups
+* Live backup progress
+* Progress output can be displayed in a terminal or piped to graphical tools such as Yad.
+* Invalid group configuration files are automatically skipped.
+
+Example:
+
+```bash
+scripts/bk-manager-rofi
 ```
 
 ---
