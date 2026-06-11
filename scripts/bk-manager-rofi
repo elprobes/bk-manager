@@ -27,10 +27,11 @@ case "$choice" in
 
 "Run all")
 
-    sudo bk-manager run --all |
+    sudo bk-manager run --all --progress |
         yad --text-info \
+            --tail \
+            --button="" \
             --title="BK Manager"
-
     ;;
 
 "Run group")
@@ -44,19 +45,17 @@ case "$choice" in
 
     [ -z "${group:-}" ] && exit 0
 
-    sudo bk-manager run "$group" --progress |
+    bk-manager run "$group" --progress |
         yad --text-info \
             --tail \
             --button="" \
             --title="BK Manager"
-
     ;;
 
 "Status")
 
     bk-manager status |
         show_text "BK Manager Status"
-
     ;;
 
 "Logs")
