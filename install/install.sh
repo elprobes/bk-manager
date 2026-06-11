@@ -2,7 +2,13 @@
 
 set -euo pipefail
 
-if [ "$EUID" -ne 0 ]; then
+USER_MODE=false
+
+if [ "${1:-}" = "--user" ]; then
+    USER_MODE=true
+fi
+
+if ! $USER_MODE && [ "$EUID" -ne 0 ]; then
     echo "Please run as root"
     exit 1
 fi
@@ -12,35 +18,81 @@ PROJECT_DIR="$(
         pwd
 )"
 
+if $USER_MODE; then
+
+    BIN_DIR="$HOME/.local/bin"
+
+    CONFIG_DIR="$HOME/.config/bk-manager"
+
+    STATE_DIR="$HOME/.local/state/bk-manager"
+
+    SYSTEMD_DIR="$HOME/.config/systemd/user"
+
+else
+
+    BIN_DIR="/usr/local/bin"
+
+    CONFIG_DIR="/etc/bk-manager"
+
+    STATE_DIR="/var/lib/bk-manager"
+
+    SYSTEMD_DIR="/etc/systemd/system"
+
+fi
+
 echo "Installing BK Manager..."
 echo
 
 echo "Installing executable..."
+mkdir -p "$BIN_DIR"
+
 ln -sf \
     "$PROJECT_DIR/bk-manager" \
-    /usr/local/bin/bk-manager
+    "$BIN_DIR/bk-manager"
 
 echo "Creating configuration directories..."
-mkdir -p /etc/bk-manager/groups
+mkdir -p \
+    "$CONFIG_DIR/groups"
 
 echo "Creating state directories..."
-mkdir -p /var/lib/bk-manager/groups
-mkdir -p /var/lib/bk-manager/logs
+mkdir -p "$STATE_DIR/groups"
+mkdir -p "$STATE_DIR/logs"
 
 echo "Installing systemd units..."
+mkdir -p "$SYSTEMD_DIR"
+
 install -m 644 \
     "$PROJECT_DIR/install/bk-manager.service" \
-    /etc/systemd/system/bk-manager.service
+    "$SYSTEMD_DIR/bk-manager.service"
 
 install -m 644 \
     "$PROJECT_DIR/install/bk-manager.timer" \
-    /etc/systemd/system/bk-manager.timer
+    "$SYSTEMD_DIR/bk-manager.timer"
 
 echo "Reloading systemd..."
-systemctl daemon-reload
+if $USER_MODE; then
+
+    systemctl --user daemon-reload
+
+else
+
+    systemctl daemon-reload
+
+fi
 
 echo
 echo "Installation completed."
 echo
 echo "Enable timer with:"
-echo "  systemctl enable --now bk-manager.timer"
+
+if $USER_MODE; then
+
+    echo \
+      "  systemctl --user enable --now bk-manager.timer"
+
+else
+
+    echo \
+      "  systemctl enable --now bk-manager.timer"
+
+fi
