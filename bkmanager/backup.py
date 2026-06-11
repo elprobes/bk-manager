@@ -78,6 +78,11 @@ def run_job(
         *RSYNC_ARGS,
     ]
 
+    if progress:
+        cmd.append(
+            "--info=progress2"
+        )
+
     if previous_snapshot:
 
         cmd.append(
