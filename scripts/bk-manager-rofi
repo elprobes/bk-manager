@@ -32,6 +32,8 @@ case "$choice" in
 
     bk-manager run --all --progress |
         yad --text-info \
+            --width=1000 \
+            --height=700 \
             --tail \
             --no-buttons \
             --title="BK Manager"
@@ -50,6 +52,8 @@ case "$choice" in
 
     bk-manager run "$group" --progress |
         yad --text-info \
+            --width=1000 \
+            --height=700 \
             --tail \
             --no-buttons \
             --title="BK Manager"
