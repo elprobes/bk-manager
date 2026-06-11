@@ -237,6 +237,45 @@ def cmd_edit(
         ]
     )
 
+def cmd_delete(
+    group_id: str,
+    force: bool = False
+):
+
+    path = (
+        GROUPS_DIR /
+        f"{group_id}.yaml"
+    )
+
+    if not path.exists():
+
+        print(
+            f"Group '{group_id}' not found"
+        )
+
+        return
+
+    if not force:
+
+        answer = input(
+            f"Delete group "
+            f"'{group_id}'? [y/N] "
+        )
+
+        if answer.lower() != "y":
+
+            print(
+                "Cancelled"
+            )
+
+            return
+
+    path.unlink()
+
+    print(
+        f"Group '{group_id}' deleted"
+    )
+
 def main():
 
     ensure_state_dirs()
@@ -267,6 +306,19 @@ def main():
 
     edit_parser.add_argument(
         "group"
+    )
+
+    delete_parser = subparsers.add_parser(
+        "delete"
+    )
+
+    delete_parser.add_argument(
+        "group"
+    )
+
+    delete_parser.add_argument(
+        "--force",
+        action="store_true"
     )
 
     show_parser = subparsers.add_parser(
@@ -329,6 +381,15 @@ def main():
 
         cmd_edit(
             args.group
+        )
+
+        return
+
+    if args.command == "delete":
+
+        cmd_delete(
+            args.group,
+            force=args.force
         )
 
         return
