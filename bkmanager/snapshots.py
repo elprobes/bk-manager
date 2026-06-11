@@ -62,6 +62,7 @@ def list_snapshots(
     if is_remote_destination(
         destination
     ):
+
         host, path = split_remote_destination(
             destination
         )
@@ -70,7 +71,7 @@ def list_snapshots(
             [
                 "ssh",
                 host,
-                f"find '{path}' "
+                f"find {path} "
                 "-maxdepth 1 "
                 "-mindepth 1 "
                 "-type d"
@@ -80,18 +81,22 @@ def list_snapshots(
             check=True
         )
 
+        return sorted(
+            Path(line.strip())
+            for line in result.stdout.splitlines()
+            if line.strip()
+        )
+
     root = Path(destination)
 
     if not root.exists():
         return []
 
-    snapshots = sorted(
-        Path(line.strip())
-        for line in result.stdout.splitlines()
-        if line.strip()
+    return sorted(
+        p
+        for p in root.iterdir()
+        if p.is_dir()
     )
-
-    return snapshots
 
 def find_latest_snapshot(
     destination: str
