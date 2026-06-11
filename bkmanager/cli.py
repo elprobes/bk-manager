@@ -1,4 +1,7 @@
 import argparse
+import os
+import subprocess
+
 from datetime import datetime
 
 from bkmanager.config import (
@@ -21,6 +24,9 @@ from bkmanager.state import (
 from bkmanager.logger import (
         read_today_logs,
         log_info
+)
+from bkmanager.constants import (
+        GROUPS_DIR
 )
 
 
@@ -165,6 +171,35 @@ def cmd_logs():
             end=""
         )
 
+def cmd_edit(
+    group_id: str
+):
+
+    path = (
+        GROUPS_DIR /
+        f"{group_id}.yaml"
+    )
+
+    if not path.exists():
+
+        print(
+            f"Group '{group_id}' not found"
+        )
+
+        return
+
+    editor = os.environ.get(
+        "EDITOR",
+        "nano"
+    )
+
+    subprocess.run(
+        [
+            editor,
+            str(path)
+        ]
+    )
+
 def main():
 
     ensure_state_dirs()
@@ -180,6 +215,14 @@ def main():
     subparsers.add_parser("list")
     subparsers.add_parser("status")
     subparsers.add_parser("logs")
+
+    edit_parser = subparsers.add_parser(
+        "edit"
+    )
+
+    edit_parser.add_argument(
+        "group"
+    )
 
     show_parser = subparsers.add_parser(
         "show"
@@ -227,6 +270,14 @@ def main():
 
     if args.command == "show":
         cmd_show(args.group)
+        return
+
+    if args.command == "edit":
+
+        cmd_edit(
+            args.group
+        )
+
         return
 
     if args.command == "status":
