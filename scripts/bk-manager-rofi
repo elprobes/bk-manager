@@ -17,7 +17,10 @@ choice=$(
         "Run all" \
         "Run group" \
         "Status" \
-        "Logs" |
+        "Logs" \
+        "Create group" \
+        "Edit group" \
+        "Delete group" |
         rofi -dmenu \
             -i \
             -p "BK Manager"
@@ -27,7 +30,7 @@ case "$choice" in
 
 "Run all")
 
-    sudo bk-manager run --all --progress |
+    bk-manager run --all --progress |
         yad --text-info \
             --tail \
             --no-buttons \
@@ -64,4 +67,52 @@ case "$choice" in
         show_text "BK Manager Logs"
     ;;
 
+"Create group")
+
+    group=$(
+        rofi -dmenu \
+            -p "Group name"
+    )
+
+    [ -z "${group:-}" ] && exit 0
+
+    bk-manager create "$group"
+    ;;
+
+"Edit group")
+
+    group=$(
+        bk-manager list |
+            rofi -dmenu \
+                -i \
+                -p "Group"
+    )
+
+    [ -z "${group:-}" ] && exit 0
+
+    bk-manager edit "$group"
+    ;;
+
+"Delete group")
+
+    group=$(
+        bk-manager list |
+            rofi -dmenu \
+                -i \
+                -p "Delete group"
+    )
+
+    [ -z "${group:-}" ] && exit 0
+
+    yad \
+        --question \
+        --title="BK Manager" \
+        --text="Delete '$group'?"
+
+    [ $? -ne 0 ] && exit 0
+
+    bk-manager delete \
+        "$group" \
+        --force
+    ;;
 esac
