@@ -1,5 +1,6 @@
 import subprocess
 import sys
+import os
 
 from bkmanager.constants import RSYNC_ARGS
 from bkmanager.models import Group
@@ -25,10 +26,21 @@ def out(
     message=""
 ):
 
-    print(
-        message,
-        flush=True
-    )
+    try:
+
+        print(
+            message,
+            flush=True
+        )
+
+    except BrokenPipeError:
+
+        try:
+            sys.stdout.close()
+        except Exception:
+            pass
+
+        sys.exit(0)
 
 def dry_run_group(group: Group):
 
