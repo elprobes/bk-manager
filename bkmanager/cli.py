@@ -190,18 +190,18 @@ def cmd_create(
         return
 
     path.write_text(
-        f"""id: {group_id}
+    f"""id: {group_id}
 
-        enabled: true
+    enabled: true
 
-        description:
+    description:
 
-        schedule:
-          type: daily
-          time: "02:00"
+    schedule:
+      type: daily
+      time: "02:00"
 
-        jobs: []
-        """
+    jobs: []
+    """
     )
 
     cmd_edit(
