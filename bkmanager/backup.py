@@ -21,6 +21,14 @@ from bkmanager.snapshots import (
         cleanup_old_snapshots
 )
 
+def out(
+    message=""
+):
+
+    print(
+        message,
+        flush=True
+    )
 
 def dry_run_group(group: Group):
 
@@ -66,13 +74,13 @@ def run_job(
         job
     )
 
-    print()
-    print(f"Running job: {job.id}")
-    print()
+    out()
+    out(f"Running job: {job.id}")
+    out()
 
-    print(f"Source:      {job.source}")
-    print(f"Destination: {destination}")
-    print()
+    out(f"Source:      {job.source}")
+    out(f"Destination: {destination}")
+    out()
 
     cmd = [
         "rsync",
@@ -124,9 +132,9 @@ def run_group(
         f"Group {group.id} started"
     )
 
-    print()
-    print(f"Running group: {group.id}")
-    print()
+    out()
+    out(f"Running group: {group.id}")
+    out()
 
     try:
 
