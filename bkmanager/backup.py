@@ -107,10 +107,21 @@ def run_job(
         f"Job {job.id} started"
     )
 
+    out(
+        "Starting rsync..."
+    )
+    out()
+
     subprocess.run(
         cmd,
         check=True
     )
+
+    out()
+    out(
+        f"Job {job.id} completed"
+    )
+    out()
 
     if job.retention is not None:
 
@@ -148,6 +159,12 @@ def run_group(
                     progress=progress
             )
 
+        out()
+        out(
+            f"Group {group.id} completed"
+        )
+        out()
+
         save_group_state(
             group.id,
             "success"
@@ -158,6 +175,12 @@ def run_group(
         )
 
     except Exception as e:
+
+        out()
+        out(
+            f"ERROR: {e}"
+        )
+        out()
 
         log_error(
             f"Group {group.id} failed: {e}"
