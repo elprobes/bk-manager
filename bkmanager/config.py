@@ -60,8 +60,17 @@ def load_groups() -> list[Group]:
 
     for file in GROUPS_DIR.glob("*.yaml"):
 
-        groups.append(
-            load_group(file)
-        )
+        try:
+
+            groups.append(
+                load_group(file)
+            )
+
+        except Exception as e:
+
+            print(
+                f"Skipping invalid group "
+                f"{file.name}: {e}"
+            )
 
     return groups
