@@ -47,6 +47,7 @@ case "$choice" in
     sudo bk-manager run "$group" --progress |
         yad --text-info \
             --tail \
+            --button="" \
             --title="BK Manager"
 
     ;;
