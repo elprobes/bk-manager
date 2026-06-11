@@ -15,7 +15,9 @@ from bkmanager.state import (
         load_group_state
 )
 from bkmanager.snapshots import (
-        build_destination
+        build_destination,
+        build_link_dest,
+        cleanup_old_snapshots
 )
 
 
@@ -46,6 +48,16 @@ def dry_run_group(group: Group):
 
 def run_job(job):
 
+    previous_snapshot = None
+
+    if job.retention is not None:
+
+        previous_snapshot = (
+            build_link_dest(
+                job.destination
+            )
+        )
+
     destination = build_destination(
         job
     )
@@ -61,9 +73,18 @@ def run_job(job):
     cmd = [
         "rsync",
         *RSYNC_ARGS,
+    ]
+
+    if previous_snapshot:
+
+        cmd.append(
+            f"--link-dest={previous_snapshot}"
+        )
+
+    cmd.extend([
         f"{job.source}/",
         f"{destination}/",
-    ]
+    ])
 
     log_info(
         f"Job {job.id} started"
@@ -73,6 +94,13 @@ def run_job(job):
         cmd,
         check=True
     )
+
+    if job.retention is not None:
+
+        cleanup_old_snapshots(
+            job.destination,
+            job.retention
+        )
 
     log_info(
         f"Job {job.id} completed"
