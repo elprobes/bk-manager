@@ -1,6 +1,12 @@
 # BK Manager
 
+
 Rsync-based backup manager for Linux with snapshot retention and incremental backups.
+
+> Status: Finished
+> Maintenance: As Needed
+> Future features: Only if a real need emerges
+
 
 ## Features
 
