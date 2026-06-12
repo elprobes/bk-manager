@@ -96,11 +96,11 @@ User mode:
 Example:
 
 ```yaml
-id: servizi
+id: mygroup
 
 enabled: true
 
-description: Backup servizi
+description: Backup all pictures
 
 schedule:
   type: daily
@@ -108,13 +108,13 @@ schedule:
 
 jobs:
 
-  - id: containers
+  - id: mypictures
 
     enabled: true
 
-    source: /srv/containers
+    source: /home/user/Pictures
 
-    destination: /backup/srv-containers
+    destination: /backup/Pictures
 
     retention: 5
 ```
@@ -142,7 +142,7 @@ When retention is enabled:
 Example:
 
 ```text
-/backup/projects
+/backup/Pictures
 
 ├── 20260611-020000
 ├── 20260612-020000
@@ -183,13 +183,13 @@ Example:
 ```yaml
 jobs:
 
-  - id: projects
+  - id: mypictures
 
     enabled: true
 
-    source: /home/user/projects
+    source: /home/user/Pictures
 
-    destination: backup@server:/backup/projects
+    destination: backup@server:/backup/Pictures
 
     retention: 7
 ```
