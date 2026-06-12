@@ -119,6 +119,10 @@ jobs:
     retention: 5
 ```
 
+For a complete and fully documented configuration example, see:
+
+[examples/group-example.yaml](examples/group-example.yaml)
+
 ---
 
 ## Snapshot retention

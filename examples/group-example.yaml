@@ -1,0 +1,110 @@
+# BK Manager group configuration example
+
+#
+
+# A group contains one or more backup jobs.
+
+# Every enabled job will be executed according
+# to the configured schedule.
+
+# Unique group identifier.
+
+id: mygroup
+
+# Enable or disable the entire group.
+
+enabled: true
+
+# Human readable description.
+
+description: Backup my really important files
+
+# Backup schedule.
+
+#
+
+# Supported types:
+
+# daily
+
+# weekly
+
+# hourly
+
+#
+
+# Time uses 24-hour format (HH:MM).
+
+schedule:
+
+type: daily
+
+time: "02:00"
+
+# Required only for weekly schedules.
+
+# day: monday
+
+# List of backup jobs.
+
+jobs:
+
+  id: myphoto
+
+  # Enable or disable this job.
+
+  enabled: true
+
+  # Source directory.
+
+  source: /home/user/MyPictures
+
+  # Backup destination.
+
+  #
+
+  # Local example:
+
+  # /backup/mybackupfolder
+
+  #
+
+  # Remote example:
+
+  # user@host:/backup/mybackupfolder
+
+  destination: myuser@192.168.1.10:/backup/MyPictures
+
+  # Number of snapshots to keep.
+
+  #
+
+  # Comment out this line to disable retention.
+
+  retention: 3
+
+# Additional jobs can be added below.
+
+#
+
+# Example:
+
+#
+
+# - id: mydocuments
+
+#
+
+# enabled: true
+
+#
+
+# source: /home/user/MyDocuments
+
+#
+
+# destination: /backup/MyDocuments
+
+#
+
+# retention: 5
