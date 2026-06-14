@@ -157,11 +157,13 @@ def cmd_show(group_id: str):
 
         if job.pre_hook:
             print(
-                f"    pre_hook: {job.pre_hook}")
+                f"    pre_hook: {job.pre_hook}"
+            )
 
         if job.post_hook:
             print(
-                f"    post_hook: {job.post_hook}")
+                f"    post_hook: {job.post_hook}"
+            )
 
         print()
 
@@ -531,7 +533,7 @@ def main():
             return
 
         if args.scheduled:
-            run_scheduled_groups()
+            run_scheduled_groups(progress=args.progress)
             return
 
         if not args.group:
