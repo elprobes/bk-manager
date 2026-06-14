@@ -55,6 +55,15 @@ jobs:
 
   enabled: true
 
+  # Optional command executed before backup.
+  #
+  # Useful for:
+  # - database dumps
+  # - service exports
+  # - custom scripts
+  #
+  # pre_hook: /usr/local/bin/backup-postgres.sh
+
   # Source directory.
 
   source: /home/user/MyPictures
@@ -74,6 +83,15 @@ jobs:
   # user@host:/backup/mybackupfolder
 
   destination: myuser@192.168.1.10:/backup/MyPictures
+
+  # Optional command executed after backup.
+  #
+  # Useful for:
+  # - notifications
+  # - cleanup scripts
+  # - external integrations
+  #
+  # post_hook: /usr/local/bin/notify-backup.sh
 
   # Number of snapshots to keep.
 

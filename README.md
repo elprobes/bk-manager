@@ -14,6 +14,8 @@ Rsync-based backup manager for Linux with snapshot retention and incremental bac
 * YAML configuration
 * Rsync-based backups
 * Local and remote destinations
+* Optional pre-backup hooks
+* Optional post-backup hooks
 * Snapshot retention
 * Incremental snapshots using rsync `--link-dest`
 * Local and remote retention support
@@ -81,6 +83,30 @@ State:
 ~/.local/state/bk-manager
 ```
 
+### Uninstall
+
+System mode:
+
+```bash
+sudo ./install/uninstall.sh
+```
+
+User mode:
+
+```bash
+./install/uninstall.sh --user
+```
+
+Remove configuration files too:
+
+```bash
+sudo ./install/uninstall.sh --purge
+```
+
+```bash
+./install/uninstall.sh --user --purge
+```
+
 ---
 
 ## Configuration
@@ -128,6 +154,32 @@ jobs:
 For a complete and fully documented configuration example, see:
 
 [examples/group-example.yaml](examples/group-example.yaml)
+
+---
+
+## Hooks
+
+Jobs can optionally execute commands before and after a backup.
+
+Example:
+
+```yaml
+pre_hook: /usr/local/bin/backup-postgres.sh
+
+post_hook: /usr/local/bin/notify-backup.sh
+```
+
+Hooks are executed with the same privileges used to run BK Manager.
+
+If a hook returns a non-zero exit code, the job is aborted.
+
+> ## **Security**
+>
+> Hooks are executed with the same privileges used to run BK Manager.
+>
+> When installed in system mode, hooks may run as root.
+>
+> Only trusted users should be allowed to modify BK Manager configuration files.
 
 ---
 

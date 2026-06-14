@@ -31,7 +31,9 @@ def load_group(path: Path) -> Group:
                 enabled=job["enabled"],
                 source=job["source"],
                 destination=job["destination"],
-                retention=job.get("retention")
+                retention=job.get("retention"),
+                pre_hook=job.get("pre_hook"),
+                post_hook=job.get("post_hook")
             )
         )
 

@@ -91,6 +91,14 @@ def cmd_show(group_id: str):
                 f"    retention: {job.retention}"
             )
 
+        if job.pre_hook:
+            print(
+                f"    pre_hook: {job.pre_hook}")
+
+        if job.post_hook:
+            print(
+                f"    post_hook: {job.post_hook}")
+
         print()
 
 def cmd_status():

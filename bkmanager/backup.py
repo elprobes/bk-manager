@@ -42,6 +42,33 @@ def out(
 
         sys.exit(0)
 
+def run_hook(
+    name: str,
+    command: str | None
+):
+
+    if not command:
+        return
+
+    out(
+        f"Running {name}: {command}"
+    )
+    out()
+
+    log_info(
+        f"{name} started"
+    )
+
+    subprocess.run(
+        command,
+        shell=True,
+        check=True
+    )
+
+    log_info(
+        f"{name} completed"
+    )
+
 def dry_run_group(group: Group):
 
     print()
@@ -71,6 +98,11 @@ def run_job(
         job,
         progress: bool = False
 ):
+
+    run_hook(
+        "pre-hook",
+        job.pre_hook
+    )
 
     previous_snapshot = None
 
@@ -141,6 +173,11 @@ def run_job(
             job.destination,
             job.retention
         )
+
+    run_hook(
+        "post-hook",
+        job.post_hook
+    )
 
     log_info(
         f"Job {job.id} completed"

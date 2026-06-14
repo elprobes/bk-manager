@@ -8,6 +8,8 @@ class Job:
     source: str
     destination: str
     retention: int | None = None
+    pre_hook: str | None = None
+    post_hook: str | None = None
 
     def __str__(self):
         return (
