@@ -2,10 +2,11 @@
 
 
 Rsync-based backup manager for Linux with snapshot retention and incremental backups.
+Designed to stay simple, transparent and Unix-friendly.
 
-> Status: Finished
-> Maintenance: As Needed
-> Future features: Only if a real need emerges
+> Status: Stable
+> Version: 1.0.0
+> Maintenance: As needed
 
 
 ## Features
@@ -169,9 +170,12 @@ pre_hook: /usr/local/bin/backup-postgres.sh
 post_hook: /usr/local/bin/notify-backup.sh
 ```
 
-Hooks are executed with the same privileges used to run BK Manager.
+### Hook behavior
 
-If a hook returns a non-zero exit code, the job is aborted.
+* Hooks are executed synchronously.
+* `pre_hook` runs before rsync starts.
+* `post_hook` runs after the backup completes.
+* If a hook returns a non-zero exit code, the corresponding job is aborted.
 
 > ## **Security**
 >
@@ -338,6 +342,26 @@ bk-manager run mygroup --progress
 
 ---
 
+## Command execution
+
+When installed in system mode, BK Manager should be executed with sudo:
+
+```bash
+sudo bk-manager list
+sudo bk-manager run mygroup
+```
+
+When installed in user mode:
+
+```bash
+bk-manager list
+bk-manager run mygroup
+```
+
+BK Manager will automatically suggest the correct command when a system installation is detected.
+
+---
+
 ## Rofi frontend
 
 An optional Rofi/Yad frontend is provided.
@@ -375,6 +399,8 @@ every 5 minutes.
 
 The scheduler decides whether a group must be executed according to its configured schedule.
 
+---
+
 ### System mode
 
 Stop scheduler:
@@ -410,7 +436,7 @@ sudo systemctl start bk-manager.service
 View timer status:
 
 ```bash
-systemctl status bk-manager.timer
+sudo systemctl status bk-manager.timer
 ```
 
 ---
