@@ -30,10 +30,58 @@ from bkmanager.constants import (
         GROUPS_DIR
 )
 
+def system_install_detected():
+
+    return Path(
+        "/etc/bk-manager/groups"
+    ).exists()
+
+def print_system_hint(
+    command: str
+):
+
+    print(
+        "No user groups found."
+    )
+
+    print()
+
+    print(
+        "A system installation "
+        "was detected."
+    )
+
+    print()
+
+    print(
+        "Try:"
+    )
+
+    print()
+
+    print(
+        f"  sudo bk-manager {command}"
+    )
 
 def cmd_list():
 
     groups = load_groups()
+
+    if not groups:
+
+        if system_install_detected():
+
+            print_system_hint(
+                "list"
+            )
+
+            return
+
+        print(
+            "No groups configured."
+        )
+
+        return
 
     for group in groups:
         print(group.id)
@@ -41,7 +89,23 @@ def cmd_list():
 
 def cmd_show(group_id: str):
 
-    group = load_group_by_id(group_id)
+    try:
+
+        group = load_group_by_id(
+            group_id
+        )
+
+    except FileNotFoundError:
+
+        if system_install_detected():
+
+            print_system_hint(
+                f"show {group_id}"
+            )
+
+            return
+
+        raise
 
     print(f"Group: {group.id}")
     print()
@@ -104,6 +168,22 @@ def cmd_show(group_id: str):
 def cmd_status():
 
     groups = load_groups()
+
+    if not groups:
+
+        if system_install_detected():
+
+            print_system_hint(
+                "status"
+            )
+
+            return
+
+        print(
+            "No groups configured."
+        )
+
+        return
 
     print()
 
@@ -227,6 +307,14 @@ def cmd_edit(
 
     if not path.exists():
 
+        if system_install_detected():
+
+            print_system_hint(
+                f"edit {group_id}"
+            )
+
+            return
+
         print(
             f"Group '{group_id}' not found"
         )
@@ -256,6 +344,14 @@ def cmd_delete(
     )
 
     if not path.exists():
+
+        if system_install_detected():
+
+            print_system_hint(
+                f"delete {group_id}"
+            )
+
+            return
 
         print(
             f"Group '{group_id}' not found"
@@ -446,9 +542,23 @@ def main():
             )
             return
 
-        group = load_group_by_id(
-            args.group
-        )
+        try:
+
+            group = load_group_by_id(
+                args.group
+            )
+
+        except FileNotFoundError:
+
+            if system_install_detected():
+
+                print_system_hint(
+                    f"run {args.group}"
+                )
+
+                return
+
+            raise
 
         if args.dry_run:
 
