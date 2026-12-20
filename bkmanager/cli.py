@@ -5,6 +5,8 @@ from pathlib import Path
 
 from datetime import datetime
 
+from bkmanager import __version__
+
 from bkmanager.config import (
         load_groups,
         load_group_by_id
@@ -164,6 +166,12 @@ def cmd_show(group_id: str):
             print(
                 f"    post_hook: {job.post_hook}"
             )
+
+        if job.finally_hook:
+            print(f"    finally_hook: {job.finally_hook}")
+        if job.destination_mountpoint is not None:
+            print(f"    destination_mountpoint: {job.destination_mountpoint}")
+            print(f"    destination_uuid: {job.destination_uuid}")
 
         print()
 
@@ -390,6 +398,8 @@ def main():
         prog="bk-manager"
     )
 
+    parser.add_argument("--version", action="version", version=__version__)
+
     subparsers = parser.add_subparsers(
         dest="command"
     )
@@ -510,6 +520,9 @@ def main():
 
     if args.command == "run":
 
+        if args.dry_run and (args.all or args.scheduled or not args.group):
+            run_parser.error("--dry-run requires exactly one named group")
+
         lock_file = acquire_lock()
 
         if lock_file is None:
@@ -571,3 +584,4 @@ def main():
         return
 
     parser.print_help()
+
