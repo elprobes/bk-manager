@@ -1,6 +1,5 @@
 import subprocess
-import sys
-import os
+from pathlib import Path
 
 from bkmanager.constants import RSYNC_ARGS
 from bkmanager.models import Group
@@ -19,28 +18,17 @@ from bkmanager.state import (
 from bkmanager.snapshots import (
         build_destination,
         build_link_dest,
-        cleanup_old_snapshots
+        cleanup_old_snapshots,
+        create_staging,
+        publish_snapshot
 )
 
-def out(
-    message=""
-):
+from bkmanager.mounts import validate_destination
 
-    try:
 
-        print(
-            message,
-            flush=True
-        )
+def out(message=""):
+    print(message, flush=True)
 
-    except BrokenPipeError:
-
-        try:
-            sys.stdout.close()
-        except Exception:
-            pass
-
-        sys.exit(0)
 
 def run_hook(
     name: str,
@@ -69,119 +57,85 @@ def run_hook(
         f"{name} completed"
     )
 
+def build_rsync_command(job, destination, previous_snapshot=None, progress=False, dry_run=False):
+    cmd = ["rsync", *RSYNC_ARGS]
+    if progress:
+        cmd.append("--info=progress2")
+    if dry_run:
+        # --mkpath allows previewing a new destination hierarchy without
+        # creating it; requires rsync >= 3.2.3.
+        cmd.extend(["--dry-run", "--itemize-changes", "--mkpath"])
+    if previous_snapshot:
+        # Both staging and final destinations are siblings of previous snapshots.
+        cmd.append(f"--link-dest=../{Path(previous_snapshot).name}")
+    cmd.extend(["--", f"{job.source.rstrip('/')}/", f"{destination.rstrip('/')}/"])
+    return cmd
+
+
 def dry_run_group(group: Group):
-
-    print()
-    print(f"Group: {group.id}")
-    print()
-
-    print("Would run:")
-    print()
-
+    out(f"Dry run: {group.id} (no hooks, backup writes or retention)")
     for job in group.jobs:
-
         if not job.enabled:
             continue
+        validate_destination(job)
+        previous = build_link_dest(job.destination) if job.retention is not None else None
+        destination = build_destination(job)
+        out(f"{job.id}: {job.source} -> {destination}")
+        subprocess.run(
+            build_rsync_command(job, destination, previous, dry_run=True),
+            check=True,
+        )
 
-        print(job.id)
-        print()
 
-        print("  source:")
-        print(f"    {job.source}")
-        print()
+def run_job(job, progress: bool = False):
+    # Validate before hooks, directory creation, rsync, publication and pruning.
+    validate_destination(job)
+    try:
+        run_hook("pre-hook", job.pre_hook)
+        validate_destination(job)
+        previous = build_link_dest(job.destination) if job.retention is not None else None
+        final = build_destination(job)
+        destination = final
+        if job.retention is not None:
+            destination = create_staging(job.destination)
+            out(f"Staging: {destination}")
 
-        print("  destination:")
-        print(f"    {job.destination}")
-        print()
+        out(f"Running job: {job.id}")
+        out(f"Source: {job.source}")
+        out(f"Destination: {final}")
+        log_info(f"Job {job.id} started")
 
-def run_job(
-        job,
-        progress: bool = False
-):
+        validate_destination(job)
+        subprocess.run(
+            build_rsync_command(job, destination, previous, progress),
+            check=True,
+        )
+        validate_destination(job)
+        if job.retention is not None:
+            publish_snapshot(destination, final)
 
-    run_hook(
-        "pre-hook",
-        job.pre_hook
-    )
-
-    previous_snapshot = None
-
-    if job.retention is not None:
-
-        previous_snapshot = (
-            build_link_dest(
-                job.destination
+        run_hook("post-hook", job.post_hook)
+        if job.retention is not None:
+            validate_destination(job)
+            cleanup_old_snapshots(
+                job.destination, job.retention,
+                validate=lambda: validate_destination(job),
             )
-        )
 
-    destination = build_destination(
-        job
-    )
+    except BaseException as exc:
+        # Do not let a failed cleanup conceal the original failure.
+        try:
+            run_hook("finally-hook", job.finally_hook)
+        except Exception as cleanup_error:
+            exc.add_note(f"Finally hook failed: {cleanup_error}")
+            log_error(f"Finally hook failed for {job.id}: {cleanup_error}")
+        raise
+    else:
+        run_hook("finally-hook", job.finally_hook)
 
-    out()
-    out(f"Running job: {job.id}")
-    out()
+    out(f"Job {job.id} completed")
+    log_info(f"Job {job.id} completed")
 
-    out(f"Source:      {job.source}")
-    out(f"Destination: {destination}")
-    out()
-
-    cmd = [
-        "rsync",
-        *RSYNC_ARGS,
-    ]
-
-    if progress:
-        cmd.append(
-            "--info=progress2"
-        )
-
-    if previous_snapshot:
-
-        cmd.append(
-            f"--link-dest={previous_snapshot}"
-        )
-
-    cmd.extend([
-        f"{job.source}/",
-        f"{destination}/",
-    ])
-
-    log_info(
-        f"Job {job.id} started"
-    )
-
-    out(
-        "Starting rsync..."
-    )
-    out()
-
-    subprocess.run(
-        cmd,
-        check=True
-    )
-
-    out()
-    out(
-        f"Job {job.id} completed"
-    )
-    out()
-
-    if job.retention is not None:
-
-        cleanup_old_snapshots(
-            job.destination,
-            job.retention
-        )
-
-    run_hook(
-        "post-hook",
-        job.post_hook
-    )
-
-    log_info(
-        f"Job {job.id} completed"
-    )
 
 def run_group(
         group,
@@ -285,3 +239,4 @@ def run_scheduled_groups(
                 group,
                 progress=progress
         )
+
