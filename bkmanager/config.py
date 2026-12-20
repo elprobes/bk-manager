@@ -33,7 +33,10 @@ def load_group(path: Path) -> Group:
                 destination=job["destination"],
                 retention=job.get("retention"),
                 pre_hook=job.get("pre_hook"),
-                post_hook=job.get("post_hook")
+                post_hook=job.get("post_hook"),
+                finally_hook=job.get("finally_hook"),
+                destination_mountpoint=job.get("destination_mountpoint"),
+                destination_uuid=job.get("destination_uuid")
             )
         )
 
@@ -76,3 +79,4 @@ def load_groups() -> list[Group]:
             )
 
     return groups
+

@@ -49,6 +49,7 @@ LOCKFILE = (
 )
 
 RSYNC_ARGS = [
-    "-aHAX",
+    "-aHAXS",
     "--delete",
 ]
+

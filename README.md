@@ -5,7 +5,7 @@ Rsync-based backup manager for Linux with snapshot retention and incremental bac
 Designed to stay simple, transparent and Unix-friendly.
 
 > Status: Stable
-> Version: 1.0.0
+> Version: 1.1.0
 > Maintenance: As needed
 
 
@@ -16,7 +16,9 @@ Designed to stay simple, transparent and Unix-friendly.
 * Rsync-based backups
 * Local and remote destinations
 * Optional pre-backup hooks
-* Optional post-backup hooks
+* Optional post-backup and finally hooks
+* Optional local destination mount/UUID validation
+* Staged snapshots and sparse-file preservation
 * Snapshot retention
 * Incremental snapshots using rsync `--link-dest`
 * Local and remote retention support
@@ -168,14 +170,23 @@ Example:
 pre_hook: /usr/local/bin/backup-postgres.sh
 
 post_hook: /usr/local/bin/notify-backup.sh
+finally_hook: /usr/local/bin/restore-service-state.sh
 ```
 
 ### Hook behavior
 
 * Hooks are executed synchronously.
 * `pre_hook` runs before rsync starts.
-* `post_hook` runs after the backup completes.
-* If a hook returns a non-zero exit code, the corresponding job is aborted.
+* `post_hook` runs only after a successful rsync (and snapshot publication, if enabled).
+* `finally_hook` runs once after an attempted job, including if its pre-hook,
+  rsync, post-hook or retention fails. It is not run if the initial mount
+  validation fails, because no preparation has been attempted.
+* A failed hook fails the job. A finally-hook failure is reported without
+  hiding an earlier failure.
+* Use an idempotent finally hook to undo only the service-state changes made
+  by your pre-hook. This is best-effort cleanup, not protection against
+  SIGKILL, process termination outside Python, or power loss.
+* Dry runs do not execute any hooks.
 
 > ## **Security**
 >
@@ -184,6 +195,27 @@ post_hook: /usr/local/bin/notify-backup.sh
 > When installed in system mode, hooks may run as root.
 >
 > Only trusted users should be allowed to modify BK Manager configuration files.
+
+---
+
+## Local destination protection
+
+For a dedicated backup disk, configure both fields on each relevant job:
+
+```yaml
+destination_mountpoint: /backup
+destination_uuid: "YOUR-FILESYSTEM-UUID"
+```
+
+Obtain the filesystem UUID with `findmnt --mountpoint /backup -o UUID`.
+BK Manager checks the exact mountpoint, its UUID, and that the destination
+resolves inside it and resides on that filesystem. Checks occur before
+hooks/destination creation, before transfers, before publishing and before
+pruning. A missing or mismatched mount fails the job instead of falling back
+to the root disk. This applies to named/manual, scheduled and dry runs.
+It is an optional local-only guard; existing YAML without these fields is
+unchanged. Keep systemd mount checks if already configured. Validation cannot
+prevent an administrator or hardware failure from changing a mount mid-transfer.
 
 ---
 
@@ -197,9 +229,18 @@ retention: 5
 
 When retention is enabled:
 
-* Every backup creates a timestamped snapshot.
-* Only the newest N snapshots are kept.
-* Older snapshots are automatically removed.
+* Each transfer writes into a unique hidden `.partial-*` staging directory.
+* A timestamped snapshot is published by renaming that directory only after
+  rsync succeeds. Older snapshots are eligible for pruning only after a
+  successful transfer and post-hook.
+* Only timestamp-named directories are considered for retention/link-dest;
+  unrelated folders, symlinks and staging directories are ignored.
+* Failed/interrupted transfers may leave `.partial-*` folders occupying
+  space. Inspect and remove them manually only when no backup is running.
+* Existing timestamped snapshots remain eligible for incremental backups and
+  retention: version 1.1 cannot retroactively attest that legacy copies were complete.
+* Without retention, a job still mirrors directly into the configured
+  destination (no staged snapshot).
 
 Example:
 
@@ -232,7 +273,7 @@ Advantages:
 * Full snapshot browsing
 * Easy restore operations
 
-Each snapshot appears as a complete backup even though only changed files consume additional space.
+Each snapshot appears as a complete backup even though only changed files consume additional space. The rsync options preserve permissions, hard links, ACLs, extended attributes and sparse files (`-aHAXS`).
 
 ---
 
@@ -328,11 +369,17 @@ Run scheduled groups:
 bk-manager run --scheduled
 ```
 
-Dry run:
+Dry run (one named group):
 
 ```bash
 bk-manager run mygroup --dry-run
 ```
+
+Runs rsync with `--dry-run --itemize-changes --mkpath` (rsync 3.2.3 or later).
+It validates configured mounts but does not execute hooks, create backup
+directories, publish snapshots, prune retention or update group run state.
+A source produced by a pre-hook must already exist for the preview.
+Combining `--dry-run` with `--all` or `--scheduled` is rejected.
 
 Show progress:
 
@@ -494,3 +541,17 @@ systemctl --user status bk-manager.timer
 ## License
 
 MIT
+
+
+## Tests
+
+Run the regression tests locally:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+The rsync integration test runs on temporary directories if rsync is
+installed; otherwise it is skipped. The remote staging shell commands are
+tested locally, not against a live SSH server. Test a new remote destination
+with a disposable data set before relying on it.
